@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link Indexer — paste links, get them discovered</title>
+<meta name="description" content="Free link discovery tool. Paste up to 30 URLs a day — no sign-up, no keys. Your links are published to crawlable pages and feeds so search engine bots can find them.">
+<link rel="alternate" type="application/rss+xml" title="New submissions" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F6F8; --ink: #17212B; --muted: #5A6B7A;
+    --line: #D8DFE6; --accent: #0B57D0; --accent-soft: #E3ECFB;
+    --ok: #1E7E45; --bad: #B3261E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink);
+         font-family: 'Inter', system-ui, sans-serif;
+         font-size: 16px; line-height: 1.55; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .mark { font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+          font-size: 28px; letter-spacing: -0.5px; }
+  .mark .dot { color: var(--accent); }
+  .tag { font-size: 13px; color: var(--muted); }
+
+  .lede { color: var(--muted); max-width: 56ch; margin-bottom: 10px; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+  .stat { font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+          color: var(--muted); margin-bottom: 28px; }
+  .stat b { color: var(--accent); font-weight: 500; }
+
+  .quota { margin-bottom: 28px; }
+  .quota-label { font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+                 color: var(--muted); margin-bottom: 8px; }
+  .quota-label b { color: var(--ink); font-weight: 500; }
+  .ticks { display: grid; grid-template-columns: repeat(30, 1fr); gap: 4px; }
+  .tick { aspect-ratio: 1; border-radius: 3px; background: var(--accent-soft);
+          border: 1px solid #C7D7F3;
+          transition: background 0.25s, border-color 0.25s; }
+  .tick.used { background: var(--accent); border-color: var(--accent); }
+
+  .card { background: #fff; border: 1px solid var(--line);
+          border-radius: 10px; padding: 28px; margin-bottom: 20px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .hint { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 200px; resize: vertical;
+             font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+             line-height: 1.7; padding: 12px 14px;
+             border: 1px solid var(--line); border-radius: 8px;
+             background: #FBFCFD; color: var(--ink); }
+  textarea:focus, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+  .counter { font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+             color: var(--muted); text-align: right; margin: 6px 0 18px; }
+  .counter.over { color: var(--bad); }
+
+  button.submit { font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+                  font-size: 16px; background: var(--accent); color: #fff;
+                  border: none; border-radius: 8px; padding: 14px 28px;
+                  cursor: pointer; width: 100%; transition: background 0.15s; }
+  button.submit:hover { background: #0947AC; }
+  button.submit:disabled { background: #9DB4D8; cursor: not-allowed; }
+
+  .error-box { display: none; background: #FBEAE9; border: 1px solid #EBC5C2;
+               color: var(--bad); border-radius: 8px; padding: 12px 16px;
+               font-size: 14px; margin-bottom: 20px; }
+  .success-box { display: none; background: #E9F5EE; border: 1px solid #BFE0CD;
+                 color: var(--ok); border-radius: 8px; padding: 14px 18px;
+                 font-size: 14px; margin-bottom: 20px; line-height: 1.7; }
+  .success-box a { color: var(--accent); }
+
+  details { background: #fff; border: 1px solid var(--line);
+            border-radius: 10px; padding: 20px 24px; margin-bottom: 14px; }
+  summary { font-weight: 600; font-size: 15px; cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif; }
+  details p { margin: 12px 0 4px; font-size: 14px; color: #34434F; }
+  details a { color: var(--accent); }
+  .footnote { font-size: 12.5px; color: var(--muted); margin-top: 24px; }
+  .footnote a { color: var(--accent); }
+  @media (max-width: 480px) { .ticks { grid-template-columns: repeat(15, 1fr); }
+                              .card { padding: 20px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="mark">linkdex<span class="dot">.</span></div>
+    <div class="tag">free link discovery tool</div>
+  </header>
+
+  <p class="lede">Paste your links and hit submit — that's it.
+  <strong>No sign-up, no keys, 30 links per day.</strong> Your links go live
+  on public pages and feeds that search engine bots crawl, so they can be
+  discovered and followed.</p>
+  <p class="stat"><b>{{ "{:,}".format(total) }}</b> links submitted so far</p>
+
+  <div class="quota">
+    <div class="quota-label">today's allowance — <b id="quota-text">…</b></div>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+  </div>
+
+  <div class="error-box" id="error-box" role="alert"></div>
+  <div class="success-box" id="success-box" role="status"></div>
+
+  <div class="card">
+    <label for="urls">Your links</label>
+    <div class="hint">One per line, starting with https://</div>
+    <textarea id="urls" placeholder="https://example.com/my-new-post/&#10;https://example.com/updated-page/" spellcheck="false"></textarea>
+    <div class="counter" id="counter">0 links</div>
+    <button class="submit" id="submit-btn">Submit for discovery</button>
+  </div>
+
+  <details>
+    <summary>How this works</summary>
+    <p>Search engine bots find new pages by following links from pages they
+    already crawl. When you submit a link here, it's published on our
+    <a href="/recent">recent submissions page</a>, daily archive pages, an
+    <a href="/feed.xml">RSS feed</a>, and our sitemap. Bots that crawl those
+    pages can then discover and follow your links.</p>
+    <p>Honest note: this speeds up <em>discovery</em>, but only Google decides
+    what gets indexed. Page quality, your site's health, and your own sitemap
+    still matter most. For guaranteed submission of your own site, Google
+    Search Console's URL Inspection tool remains the official route.</p>
+  </details>
+
+  <details>
+    <summary>Rules</summary>
+    <p>30 links per visitor per day. No adult, gambling, or harmful content —
+    those submissions are rejected and removed. Duplicate links are merged.
+    Submitted links are public.</p>
+  </details>
+
+  <p class="footnote">No accounts, no tracking, no stored personal data.
+  Browse <a href="/recent">recent submissions</a>.</p>
+</div>
+
+<script>
+const LIMIT = {{ daily_limit }};
+const ticksEl = document.getElementById('ticks');
+const quotaText = document.getElementById('quota-text');
+const urlsEl = document.getElementById('urls');
+const counterEl = document.getElementById('counter');
+const btn = document.getElementById('submit-btn');
+const errorBox = document.getElementById('error-box');
+const successBox = document.getElementById('success-box');
+let remaining = LIMIT;
+
+for (let i = 0; i < LIMIT; i++) {
+  const t = document.createElement('div');
+  t.className = 'tick';
+  ticksEl.appendChild(t);
+}
+
+function renderQuota() {
+  quotaText.textContent = remaining + ' of ' + LIMIT + ' links left';
+  const used = LIMIT - remaining;
+  for (let i = 0; i < LIMIT; i++) {
+    ticksEl.children[i].classList.toggle('used', i < used);
+  }
+  if (remaining <= 0) {
+    btn.disabled = true;
+    btn.textContent = 'Come back tomorrow';
+  }
+}
+
+function countUrls() {
+  return urlsEl.value.split('\n').map(s => s.trim()).filter(Boolean).length;
+}
+
+urlsEl.addEventListener('input', () => {
+  const n = countUrls();
+  counterEl.textContent = n + (n === 1 ? ' link' : ' links');
+  counterEl.classList.toggle('over', n > remaining);
+});
+
+function showError(msg) {
+  successBox.style.display = 'none';
+  errorBox.textContent = msg;
+  errorBox.style.display = 'block';
+}
+
+fetch('/api/quota').then(r => r.json()).then(d => {
+  remaining = d.remaining; renderQuota();
+}).catch(() => renderQuota());
+
+btn.addEventListener('click', async () => {
+  errorBox.style.display = 'none';
+  const n = countUrls();
+  if (n === 0) return showError('Paste at least one link first.');
+  if (n > remaining) return showError('You have ' + remaining +
+    ' submissions left today but pasted ' + n + ' links.');
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  const form = new FormData();
+  form.append('urls', urlsEl.value);
+
+  try {
+    const resp = await fetch('/api/submit', { method: 'POST', body: form });
+    const data = await resp.json();
+    if (!resp.ok) {
+      showError(data.error || 'Something went wrong. Try again.');
+    } else {
+      remaining = data.remaining;
+      renderQuota();
+      let msg = '✓ ' + data.added + (data.added === 1 ? ' link' : ' links') +
+        ' now live for discovery.';
+      if (data.duplicates) msg += ' ' + data.duplicates +
+        ' already in the system.';
+      msg += ' <a href="/recent">See them on the recent page →</a>';
+      successBox.innerHTML = msg;
+      successBox.style.display = 'block';
+      urlsEl.value = '';
+      counterEl.textContent = '0 links';
+    }
+  } catch (e) {
+    showError('Could not reach the server. Check your connection and try again.');
+  }
+
+  if (remaining > 0) { btn.disabled = false; btn.textContent = 'Submit for discovery'; }
+});
+</script>
+</body>
+</html>
